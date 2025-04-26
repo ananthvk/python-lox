@@ -2,6 +2,7 @@ from .exceptions import (
     BreakException,
     ContinueException,
     NameException,
+    ReturnException,
     RuntimeException,
 )
 from .ast import expr as Expr
@@ -362,6 +363,13 @@ class Interpreter(Expr.Visitor[object], Stmt.Visitor[None]):
     def visit_function_stmt(self, stmt: Stmt.Function) -> None:
         function = LoxFunction(declaration=stmt)
         self.environment.declare(stmt.name, function, initialize=True)
+
+    @override
+    def visit_return_stmt(self, stmt: Stmt.Return) -> None:
+        value = None
+        if stmt.value:
+            value = self.evaluate(stmt.value)
+        raise ReturnException(value=value)
 
     def execute(self, statement: Stmt.Stmt) -> None:
         statement.accept(self)
